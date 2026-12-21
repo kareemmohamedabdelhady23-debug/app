@@ -1,0 +1,21 @@
+{
+  "name": "AURA القرآن الكريم",
+  "short_name": "AURA Quran",
+  "description": "تطبيق قرآن كريم عصري لأندرويد والويب بتصميم داكن مع دعم التشغيل في الخلفية وشاشة القفل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B10",
+  "theme_color": "#0B0B10",
+  "icons": [
+    {
+      "src": "./icons/icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AURA القرآن الكريم</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./icons/icon.jpg" />
+  <link rel="apple-touch-icon" href="./icons/icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="app-shell">
+    <div id="shellGlow" class="shell-glow"></div>
+
+    <!-- Single persistent audio element for seamless background & lock-screen playback -->
+    <audio id="audioEl" preload="auto" playsinline></audio>
+
+    <main class="views-container">
+      <!-- HOME -->
+      <section id="view-home" class="view active">
+        <header class="top-bar">
+          <div class="brand-row">
+            <img id="brandIconImg" class="app-avatar" src="./icons/icon.jpg" alt="AURA" />
+            <div>
+              <div id="greetingText" class="greeting-sub">مساء الطمأنينة</div>
+              <div class="brand-title">AURA القرآن</div>
+            </div>
+          </div>
+          <div class="icon-actions">
+            <button class="icon-btn" id="openSleepTopBtn" title="مؤقت النوم">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button class="icon-btn" id="openEqTopBtn" title="الصوت والإكولايزر">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="chips-row" id="homeFilterChips">
+          <button class="chip active" data-filter="all">الكل (114)</button>
+          <button class="chip" data-filter="Meccan">مكية</button>
+          <button class="chip" data-filter="Medinan">مدنية</button>
+          <button class="chip" data-filter="short">قصار السور</button>
+          <button class="chip" data-filter="fav">المفضلة</button>
+        </div>
+
+        <!-- Featured Yasser Al-Dosari Hero Banner -->
+        <div class="featured-hero" id="yasserHeroBtn">
+          <div>
+            <span class="featured-badge">★ القارئ الافتراضي</span>
+            <div class="featured-name">الشيخ ياسر الدوسري</div>
+            <div class="featured-sub">المصحف المرتل كاملاً • 114 سورة بجودة عالية</div>
+          </div>
+          <div class="featured-play" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+        </div>
+
+        <div class="sec-head" style="margin-top:4px">
+          <h2 class="sec-title">اختيارات سريعة</h2>
+          <span class="sec-link" style="color:var(--text-dim);cursor:default">تشغيل بالخلفية</span>
+        </div>
+        <div class="quick-grid" id="quickGrid"></div>
+
+        <!-- Daily Verse -->
+        <div class="verse-card">
+          <span class="verse-label">✨ آية اليوم</span>
+          <div id="dailyVerseText" class="verse-text">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ</div>
+          <div class="verse-footer">
+            <span id="dailyVerseRef" class="verse-ref">سورة البقرة — آية 255</span>
+            <div style="display:flex;gap:6px">
+              <button class="mini-pill-btn" id="refreshVerseBtn">آية أخرى</button>
+              <button class="mini-pill-btn" id="copyVerseBtn">نسخ</button>
+              <button class="mini-pill-btn primary" id="playVerseSurahBtn">تشغيل</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">القراء المميزون</h2>
+          <button class="sec-link" id="seeAllRecitersBtn">عرض الكل</button>
+        </div>
+        <div class="reciters-row" id="recitersRow"></div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">سور القرآن الكريم</h2>
+          <span class="sec-link" id="surahCountLabel" style="color:var(--text-dim);cursor:default">114 سورة</span>
+        </div>
+        <div class="surah-list" id="homeSurahList"></div>
+      </section>
+
+      <!-- SEARCH -->
+      <section id="view-search" class="view">
+        <div class="top-bar"><h1 class="brand-title" style="font-size:24px">البحث والاستكشاف</h1></div>
+        <div class="search-box">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="ابحث عن سورة أو قارئ (مثلاً: ياسر الدوسري)..." autocomplete="off" />
+          <button id="searchClearBtn" class="search-clear" title="مسح">✕</button>
+        </div>
+        <div id="searchBrowseSection">
+          <div class="sec-head" style="margin-top:4px"><h2 class="sec-title">مختارات وحالات</h2></div>
+          <div class="genre-grid" id="genreGrid"></div>
+        </div>
+        <div id="searchResultsSection" style="display:none">
+          <div class="sec-head" style="margin-top:6px"><h2 class="sec-title">نتائج البحث</h2></div>
+          <div id="searchRecitersOut" class="reciters-row" style="margin-bottom:10px"></div>
+          <div id="searchSurahsOut" class="surah-list"></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section id="view-library" class="view">
+        <div class="top-bar">
+          <h1 class="brand-title" style="font-size:24px">مكتبتي</h1>
+          <button class="icon-btn accent" id="newPlaylistBtn" title="قائمة جديدة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+        <div class="chips-row" id="libFilterChips">
+          <button class="chip active" data-tab="fav">المفضلة</button>
+          <button class="chip" data-tab="playlists">قوائم التشغيل</button>
+          <button class="chip" data-tab="reciters">القراء</button>
+          <button class="chip" data-tab="history">السجل</button>
+        </div>
+        <div id="libraryContent"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="view-profile" class="view">
+        <div class="top-bar">
+          <h1 class="brand-title" style="font-size:24px">ملفي وإحصائياتي</h1>
+          <button class="icon-btn" id="profileEqBtn" title="إعدادات الصوت">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+        </div>
+        <div class="profile-hero">
+          <div>
+            <div style="font-size:12px;color:#FFD1DC;font-weight:700">هالتك القرآنية</div>
+            <div id="statMinutesHero" style="font-size:26px;font-weight:800;margin-top:2px">0 دقيقة</div>
+            <div style="font-size:12px;color:var(--text-dim)">إجمالي وقت الاستماع الفعلي</div>
+            <div class="bg-play-badge"><span>●</span><span>التشغيل بالخلفية وشاشة القفل مفعّل</span></div>
+          </div>
+          <div class="aura-orb"></div>
+        </div>
+        <div class="bento-grid">
+          <div class="bento-card" id="statReciterCard" style="cursor:pointer">
+            <div class="bento-label">القارئ الحالي</div>
+            <div id="statReciter" class="bento-val" style="font-size:15px">ياسر الدوسري</div>
+            <div class="bento-sub">اضغط لتبديل القارئ</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-label">السور المفضلة</div>
+            <div id="statFavCount" class="bento-val">0</div>
+            <div class="bento-sub">محفوظة على جهازك</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-label">قوائم التشغيل</div>
+            <div id="statPlCount" class="bento-val">0</div>
+            <div class="bento-sub">قوائم مخصصة</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-label">سرعة التلاوة</div>
+            <div id="statSpeed" class="bento-val">1.0x</div>
+            <div class="bento-sub">من إعدادات EQ</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Mini Player -->
+    <div id="miniPlayer" class="mini-player">
+      <div class="mini-cover" id="miniCover">الفاتحة</div>
+      <div class="mini-info">
+        <div class="mini-title" id="miniTitle">سورة الفاتحة</div>
+        <div class="mini-artist" id="miniArtist">ياسر الدوسري</div>
+      </div>
+      <button class="row-icon-btn" id="miniLikeBtn" title="مفضلة"></button>
+      <button class="mini-play-btn" id="miniPlayBtn" title="تشغيل/إيقاف">
+        <svg id="miniPlayIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
+      <div class="mini-progress-track"><div id="miniProgressFill" class="mini-progress-fill"></div></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-view="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>البحث</span>
+      </button>
+      <button class="nav-btn" data-view="library">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>المكتبة</span>
+      </button>
+      <button class="nav-btn" data-view="profile">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>ملفي</span>
+      </button>
+    </nav>
+
+    <!-- NOW PLAYING -->
+    <div id="nowPlayingOverlay" class="overlay">
+      <div class="np-backdrop"></div>
+      <div class="np-inner">
+        <div class="np-header">
+          <button class="icon-btn" id="closeNpBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="np-header-mid">
+            <div class="np-sub-label">يتم التشغيل من</div>
+            <div id="npSourceLabel" class="np-source-name">القرآن الكريم</div>
+          </div>
+          <button class="icon-btn" id="npAddToPlBtn" title="إضافة لقائمة تشغيل"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        </div>
+
+        <div class="np-art-wrap">
+          <div class="np-art">
+            <div class="np-art-bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+            <div id="npArtName" class="np-art-name">الفاتحة</div>
+            <div id="npArtMeta" class="np-art-meta">مكية • 7 آيات</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="np-track-row">
+            <div style="min-width:0">
+              <div id="npTitle" class="np-title">سورة الفاتحة</div>
+              <button id="npReciterBtn" class="np-reciter-btn">
+                <span id="npReciterName">ياسر الدوسري</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <button id="npLikeBtn" class="icon-btn" title="مفضلة"></button>
+          </div>
+
+          <div class="np-scrubber-wrap">
+            <input id="npScrubber" class="scrubber" type="range" min="0" max="1000" value="0" />
+            <div class="np-times">
+              <span id="npCurTime">0:00</span>
+              <span id="npDurTime">0:00</span>
+            </div>
+          </div>
+
+          <div class="np-controls">
+            <button id="npShuffleBtn" class="np-ctrl-btn dim" title="عشوائي">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+            <button id="npPrevBtn" class="np-ctrl-btn" title="السابقة"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16" rx="1"/></svg></button>
+            <button id="npPlayBtn" class="np-play-main" title="تشغيل/إيقاف"><svg id="npPlayIcon" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button>
+            <button id="npNextBtn" class="np-ctrl-btn" title="التالية"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16" rx="1"/></svg></button>
+            <button id="npRepeatBtn" class="np-ctrl-btn dim" title="تكرار"></button>
+          </div>
+
+          <div class="np-utils">
+            <button class="util-pill" id="openTextBtn"><span>الآيات</span></button>
+            <button class="util-pill" id="openEqBtn"><span>EQ</span></button>
+            <button class="util-pill" id="openSleepBtn"><span id="sleepPillText">النوم</span></button>
+            <button class="util-pill" id="openQueueBtn"><span>القائمة</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QURAN TEXT -->
+    <div id="textOverlay" class="overlay">
+      <div class="np-backdrop" style="opacity:0.65"></div>
+      <div style="position:relative;z-index:1;display:flex;flex-direction:column;height:100%">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)">
+          <button class="icon-btn" id="closeTextBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <div style="text-align:center">
+            <div id="textSurahTitle" style="font-size:16px;font-weight:800">سورة الفاتحة</div>
+            <div style="font-size:11px;color:var(--text-dim)">نص عثماني واضح • اضغط لنسخ الآية</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="icon-btn" id="fontDecBtn" style="font-size:12px;font-weight:800">A-</button>
+            <button class="icon-btn" id="fontIncBtn" style="font-size:12px;font-weight:800">A+</button>
+          </div>
+        </div>
+        <div id="ayahsContainer" style="flex:1;overflow-y:auto;padding:16px;scrollbar-width:none"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM SHEET -->
+    <div id="sheetMask" class="sheet-mask">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div id="sheetTitle" class="sheet-title">العنوان</div>
+          <button class="icon-btn" id="closeSheetBtn" style="width:34px;height:34px">✕</button>
+        </div>
+        <div id="sheetBody" class="sheet-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
